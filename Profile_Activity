@@ -1,0 +1,171 @@
+package com.example.profile_activity
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+
+data class InventoryItem(
+    val nama: String,
+    val kategori: String
+)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MaterialTheme {
+                ProfileScreen()
+            }
+        }
+    }
+}
+
+@Composable
+fun ProfileScreen() {
+    val context = LocalContext.current
+
+    var username by remember { mutableStateOf("") }
+
+    val inventory = remember {
+        listOf(
+            InventoryItem("Potion", "Consumable"),
+            InventoryItem("Sword", "Weapon"),
+            InventoryItem("Shield", "Defense"),
+            InventoryItem("Helmet", "Armor"),
+            InventoryItem("Boots", "Armor"),
+            InventoryItem("Ring", "Accessory")
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .padding(20.dp)
+    ) {
+        
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                Icons.Default.AccountCircle,
+                contentDescription = null,
+                modifier = Modifier.size(100.dp),
+                tint = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = username,
+                onValueChange = { username = it },
+                label = { Text("Username") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        
+        Text("Stats", fontWeight = FontWeight.Bold)
+
+        Spacer(modifier = Modifier.height(8.dp))
+        
+        Text("TRUST", fontWeight = FontWeight.SemiBold)
+        LinearProgressIndicator(
+            progress = { 0.7f },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp),
+            color = Color(0xFF4CAF50), // hijau
+            trackColor = Color.LightGray.copy(alpha = 0.3f)
+        )
+        
+        Text("TENSION", fontWeight = FontWeight.SemiBold)
+        LinearProgressIndicator(
+            progress = { 0.3f },
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFFF44336), // merah
+            trackColor = Color.LightGray.copy(alpha = 0.3f)
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+        
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Menu, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Inventory", fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+        
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.height(250.dp)
+        ) {
+            items(inventory) { item ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            Toast.makeText(
+                                context,
+                                "Klik: ${item.nama}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .aspectRatio(1f)
+                            .background(Color.LightGray),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(item.nama)
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+        
+        Button(
+            onClick = {
+                Toast.makeText(
+                    context,
+                    "Disimpan: $username",
+                    Toast.LENGTH_SHORT
+                ).show()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Icon(Icons.Default.Check, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Simpan")
+        }
+    }
+}
